@@ -689,7 +689,7 @@
         </div>
     </header>
 
-    <main class="flex-1 overflow-y-auto custom-scrollbar p-3.5 space-y-4 max-w-md mx-auto w-full pb-28">
+    <main class="flex-1 overflow-y-auto custom-scrollbar p-3.5 space-y-4 max-w-md mx-auto w-full" style="padding-bottom:calc(140px + env(safe-area-inset-bottom))">
 
         <div id="loading" aria-hidden="true"></div>
 
@@ -1167,7 +1167,11 @@
             document.getElementById('error-box').classList.add('hidden');
             fetch(API_URL + '?action=data')
                 .then(function (r) { return r.json(); })
-                .then(function (d) { if (d && d.error) throw new Error(d.error); onData(d); })
+                .then(function (d) {
+                    if (d && d.error) throw new Error(d.error);
+                    try { if (JSON.stringify(d) === localStorage.getItem('poly_cache')) return; } catch (e) {}
+                    onData(d);
+                })
                 .catch(onError);
         }
 
