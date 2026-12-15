@@ -627,12 +627,11 @@
 
         /* barres Saison / All time : jamais d'animation d'entrée lors d'une reconstruction */
         #tribus-scope *, #profil-scope *, #focus-scope *, #scope-bar-cls * { animation: none !important; }
-    #radio-widget{position:fixed;left:12px;bottom:12px;z-index:90;display:flex;align-items:center;height:44px;width:44px;overflow:hidden;border-radius:22px;background:rgba(15,23,42,.88);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(0,0,0,.4);transition:width .28s ease;color:#fff}
-#radio-widget.ouvert{width:min(340px,calc(100vw - 24px))}
-#radio-widget button,#radio-widget a{flex:none;width:42px;height:42px;display:flex;align-items:center;justify-content:center;color:#E2E8F0;background:none;border:0;font-size:15px;cursor:pointer}
-#radio-widget.joue #radio-toggle i{color:#34D399}
-#radio-contenu{display:flex;align-items:center;flex:1;min-width:0;opacity:0;transition:opacity .2s}
-#radio-widget.ouvert #radio-contenu{opacity:1}
+    #radio-hdr-btn.joue{color:#F97316;border-radius:9999px;box-shadow:0 0 0 1.5px rgba(249,115,22,.75),0 0 12px rgba(249,115,22,.55)}
+#radio-pop{position:fixed;top:56px;right:12px;z-index:160;width:min(320px,calc(100vw - 24px));border-radius:22px;padding:12px;background:rgba(15,23,42,.82);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 16px 40px rgba(0,0,0,.5);color:#fff;transform-origin:top right;opacity:0;transform:scale(.82) translateY(-8px);pointer-events:none;transition:opacity .26s cubic-bezier(.22,1,.36,1),transform .32s cubic-bezier(.34,1.56,.64,1),box-shadow .26s ease,border-color .26s ease}
+#radio-pop.ouvert{opacity:1;transform:scale(1) translateY(0);pointer-events:auto}
+#radio-pop.joue{border-color:rgba(249,115,22,.8);box-shadow:0 0 0 1.5px rgba(249,115,22,.65),0 0 24px rgba(249,115,22,.4),0 16px 40px rgba(0,0,0,.5)}
+#radio-play{width:40px;height:40px;border-radius:9999px;flex:none;display:flex;align-items:center;justify-content:center;background:#F97316;color:#0F172A;font-size:14px;border:0;cursor:pointer}
 </style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden splash-on" data-theme="neutral">
@@ -662,6 +661,7 @@
             </div>
         </div>
         <div class="flex items-center gap-1">
+            <button id="radio-hdr-btn" onclick="radioBascule(event)" title="FreeJam Radio" class="text-white/90 hover:text-white p-2 text-sm rounded-lg active:bg-white/10 transition"><i class="fa-solid fa-radio"></i></button>
             <button onclick="cycleTheme()" title="Changer de thème" class="text-white/90 hover:text-white p-2 text-sm rounded-lg active:bg-white/10 transition">
                 <i class="fa-solid fa-palette"></i>
             </button>
@@ -3875,11 +3875,28 @@
             loadShort();
         };
     
-        /* ---------- RADIO (bulle repliable) ---------- */
-        const RADIO_STREAM = 'https://freejam-radio.fr/live/stream.m3u8'; /* flux HLS */
+        
+    
+        /* ---------- RADIO (bulle en-tete) ---------- */
+        const RADIO_STREAM = 'https://freejam-radio.fr/live/stream.m3u8';
         const RADIO_SOUS_TITRE = 'Funk • RnB • Hip-Hop • Jazz';
         let radioHls = null, radioMsg = '';
-        function radioBascule() { document.getElementById('radio-widget').classList.toggle('ouvert'); }
+        function radioBascule(ev) {
+            if (ev) ev.stopPropagation();
+            const p = document.getElementById('radio-pop');
+            p.classList.toggle('ouvert');
+            radioMajHalo();
+        }
+        function radioFermer() {
+            const p = document.getElementById('radio-pop');
+            if (p && p.classList.contains('ouvert')) { p.classList.remove('ouvert'); radioMajHalo(); }
+        }
+        function radioMajHalo() {
+            const b = document.getElementById('radio-hdr-btn'), p = document.getElementById('radio-pop');
+            const joue = p.dataset.joue === '1', ouvert = p.classList.contains('ouvert');
+            p.classList.toggle('joue', joue && ouvert);
+            b.classList.toggle('joue', joue && !ouvert);
+        }
         function radioErreur() { radioMsg = 'Flux indisponible'; radioStop(); }
         function radioStop() {
             const a = document.getElementById('radio-audio');
@@ -3915,24 +3932,24 @@
             }
         }
         (function () {
-            const a = document.getElementById('radio-audio'), w = document.getElementById('radio-widget');
+            const a = document.getElementById('radio-audio'), p = document.getElementById('radio-pop');
             const ico = document.getElementById('radio-ico'), etat = document.getElementById('radio-etat');
-            if (!RADIO_STREAM) document.getElementById('radio-play').style.display = 'none';
-            a.addEventListener('playing', function () { w.classList.add('joue'); ico.className = 'fa-solid fa-pause'; etat.textContent = 'En direct'; });
-            a.addEventListener('pause', function () { w.classList.remove('joue'); ico.className = 'fa-solid fa-play'; etat.textContent = radioMsg || RADIO_SOUS_TITRE; });
+            document.addEventListener('click', radioFermer);
+            a.addEventListener('playing', function () { p.dataset.joue = '1'; ico.className = 'fa-solid fa-pause'; etat.textContent = 'En direct'; radioMajHalo(); });
+            a.addEventListener('pause', function () { p.dataset.joue = '0'; ico.className = 'fa-solid fa-play'; etat.textContent = radioMsg || RADIO_SOUS_TITRE; radioMajHalo(); });
             a.addEventListener('error', function () { if (a.getAttribute('src')) radioErreur(); });
         })();
-    </script>
-<div id="radio-widget">
-  <button id="radio-toggle" type="button" onclick="radioBascule()" aria-label="Radio"><i class="fa-solid fa-radio"></i></button>
-  <div id="radio-contenu">
+</script>
+<div id="radio-pop" onclick="event.stopPropagation()">
+  <div style="display:flex;align-items:center;gap:10px">
     <button id="radio-play" type="button" onclick="radioLecture()" aria-label="Lecture"><i id="radio-ico" class="fa-solid fa-play"></i></button>
     <div style="min-width:0;flex:1">
-      <p style="font-size:12px;font-weight:900;line-height:1.1">FreeJam Radio</p>
-      <p id="radio-etat" style="font-size:9px;color:#94A3B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Funk • RnB • Hip-Hop • Jazz</p>
+      <p style="font-size:13px;font-weight:900;line-height:1.15">FreeJam Radio</p>
+      <p id="radio-etat" style="font-size:10px;color:#94A3B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Funk • RnB • Hip-Hop • Jazz</p>
     </div>
-    <a href="https://freejam-radio.fr/radio/" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir la radio"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+    <a href="https://freejam-radio.fr/radio/" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir la radio" style="width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#E2E8F0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);flex:none"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
   </div>
+  <p style="font-size:10px;color:#CBD5E1;margin-top:8px;line-height:1.35">Le son de la Grange aux Belles — webradio indépendante Funk, RnB, Hip-Hop et Jazz.</p>
   <audio id="radio-audio" preload="none"></audio>
 </div>
 </body>
