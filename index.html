@@ -627,7 +627,13 @@
 
         /* barres Saison / All time : jamais d'animation d'entrée lors d'une reconstruction */
         #tribus-scope *, #profil-scope *, #focus-scope *, #scope-bar-cls * { animation: none !important; }
-    </style>
+    #radio-widget{position:fixed;left:12px;bottom:12px;z-index:90;display:flex;align-items:center;height:44px;width:44px;overflow:hidden;border-radius:22px;background:rgba(15,23,42,.88);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(0,0,0,.4);transition:width .28s ease;color:#fff}
+#radio-widget.ouvert{width:min(340px,calc(100vw - 24px))}
+#radio-widget button,#radio-widget a{flex:none;width:42px;height:42px;display:flex;align-items:center;justify-content:center;color:#E2E8F0;background:none;border:0;font-size:15px;cursor:pointer}
+#radio-widget.joue #radio-toggle i{color:#34D399}
+#radio-contenu{display:flex;align-items:center;flex:1;min-width:0;opacity:0;transition:opacity .2s}
+#radio-widget.ouvert #radio-contenu{opacity:1}
+</style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden splash-on" data-theme="neutral">
 
@@ -1011,8 +1017,6 @@
         const TOP_TRIBUS = 3;
         /* Afficher le titre « Tribu infernale » */
         const AFFICHER_TRIBU_INFERNALE = false;
-        /* Adresse de l'Apps Script (déploiement /exec) qui fournit les données */
-        const API_URL = 'https://script.google.com/macros/s/AKfycbxjN0zxWSvK9oDEFYrcXp10Rta6mXn5QYfJKvr99PnuQlrnm-rv3f5YGOsow9mj9eHUKw/exec';
         /* Nombre d'affilée minimum pour afficher une série */
         const MIN_SERIE = 2;
         /* Parties communes minimum pour la Bête noire */
@@ -1140,6 +1144,7 @@
             return i === 0 ? '1er' : (i + 1) + 'e';
         }
 
+        const API_URL = 'https://script.google.com/macros/s/AKfycbxjN0zxWSvK9oDEFYrcXp10Rta6mXn5QYfJKvr99PnuQlrnm-rv3f5YGOsow9mj9eHUKw/exec';
         function loadData() {
             document.getElementById('error-box').classList.add('hidden');
             fetch(API_URL + '?action=data')
@@ -2676,15 +2681,12 @@
             try { cached = JSON.parse(localStorage.getItem('poly_short') || 'null'); } catch (e) {}
             renderShort(cached);
             try {
-                fetch(API_URL + '?action=short')
-                    .then(function (r) { return r.json(); })
-                    .then(function (d) {
-                        if (d && d.ok) {
-                            try { localStorage.setItem('poly_short', JSON.stringify(d)); } catch (e) {}
-                            if (!cached || cached.id !== d.id) renderShort(d);
-                        }
-                    })
-                    .catch(function () {});
+                fetch(API_URL + '?action=short').then(function (r) { return r.json(); }).then(function (d) {
+                    if (d && d.ok) {
+                        try { localStorage.setItem('poly_short', JSON.stringify(d)); } catch (e) {}
+                        if (!cached || cached.id !== d.id) renderShort(d);
+                    }
+                }).catch(function () {});
             } catch (e) {}
         }
 
@@ -3872,6 +3874,66 @@
             loadData();
             loadShort();
         };
+    
+        /* ---------- RADIO (bulle repliable) ---------- */
+        const RADIO_STREAM = 'https://freejam-radio.fr/live/stream.m3u8'; /* flux HLS */
+        const RADIO_SOUS_TITRE = 'Funk • RnB • Hip-Hop • Jazz';
+        let radioHls = null, radioMsg = '';
+        function radioBascule() { document.getElementById('radio-widget').classList.toggle('ouvert'); }
+        function radioErreur() { radioMsg = 'Flux indisponible'; radioStop(); }
+        function radioStop() {
+            const a = document.getElementById('radio-audio');
+            a.pause();
+            if (radioHls) { radioHls.destroy(); radioHls = null; }
+            a.removeAttribute('src'); a.load();
+            if (radioMsg) document.getElementById('radio-etat').textContent = radioMsg;
+        }
+        function radioLecture() {
+            const a = document.getElementById('radio-audio'), etat = document.getElementById('radio-etat');
+            if (!RADIO_STREAM) return;
+            if (!a.paused || radioHls) { radioMsg = ''; radioStop(); return; }
+            radioMsg = ''; etat.textContent = 'Connexion…';
+            if (a.canPlayType('application/vnd.apple.mpegurl')) {
+                a.src = RADIO_STREAM;
+                a.play().catch(radioErreur);
+                return;
+            }
+            const demarrer = function () {
+                if (!window.Hls || !Hls.isSupported()) { radioErreur(); return; }
+                radioHls = new Hls();
+                radioHls.on(Hls.Events.ERROR, function (e, d) { if (d && d.fatal) radioErreur(); });
+                radioHls.on(Hls.Events.MANIFEST_PARSED, function () { a.play().catch(radioErreur); });
+                radioHls.loadSource(RADIO_STREAM);
+                radioHls.attachMedia(a);
+            };
+            if (window.Hls) demarrer();
+            else {
+                const sc = document.createElement('script');
+                sc.src = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
+                sc.onload = demarrer; sc.onerror = radioErreur;
+                document.head.appendChild(sc);
+            }
+        }
+        (function () {
+            const a = document.getElementById('radio-audio'), w = document.getElementById('radio-widget');
+            const ico = document.getElementById('radio-ico'), etat = document.getElementById('radio-etat');
+            if (!RADIO_STREAM) document.getElementById('radio-play').style.display = 'none';
+            a.addEventListener('playing', function () { w.classList.add('joue'); ico.className = 'fa-solid fa-pause'; etat.textContent = 'En direct'; });
+            a.addEventListener('pause', function () { w.classList.remove('joue'); ico.className = 'fa-solid fa-play'; etat.textContent = radioMsg || RADIO_SOUS_TITRE; });
+            a.addEventListener('error', function () { if (a.getAttribute('src')) radioErreur(); });
+        })();
     </script>
+<div id="radio-widget">
+  <button id="radio-toggle" type="button" onclick="radioBascule()" aria-label="Radio"><i class="fa-solid fa-radio"></i></button>
+  <div id="radio-contenu">
+    <button id="radio-play" type="button" onclick="radioLecture()" aria-label="Lecture"><i id="radio-ico" class="fa-solid fa-play"></i></button>
+    <div style="min-width:0;flex:1">
+      <p style="font-size:12px;font-weight:900;line-height:1.1">FreeJam Radio</p>
+      <p id="radio-etat" style="font-size:9px;color:#94A3B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Funk • RnB • Hip-Hop • Jazz</p>
+    </div>
+    <a href="https://freejam-radio.fr/radio/" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir la radio"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+  </div>
+  <audio id="radio-audio" preload="none"></audio>
+</div>
 </body>
 </html>
