@@ -627,11 +627,15 @@
 
         /* barres Saison / All time : jamais d'animation d'entrée lors d'une reconstruction */
         #tribus-scope *, #profil-scope *, #focus-scope *, #scope-bar-cls * { animation: none !important; }
-    #radio-hdr-btn.joue{color:#F97316;border-radius:9999px;box-shadow:0 0 0 1.5px rgba(249,115,22,.75),0 0 12px rgba(249,115,22,.55)}
-#radio-pop{position:fixed;top:56px;right:12px;z-index:160;width:min(320px,calc(100vw - 24px));border-radius:22px;padding:12px;background:rgba(15,23,42,.82);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 16px 40px rgba(0,0,0,.5);color:#fff;transform-origin:top right;opacity:0;transform:scale(.82) translateY(-8px);pointer-events:none;transition:opacity .26s cubic-bezier(.22,1,.36,1),transform .32s cubic-bezier(.34,1.56,.64,1),box-shadow .26s ease,border-color .26s ease}
+    #radio-hdr-btn.joue{color:#F97316;border-radius:9999px;box-shadow:0 0 0 1.5px rgba(249,115,22,.85),0 0 14px rgba(249,115,22,.65)}
+#radio-pop{position:fixed;top:60px;right:12px;z-index:160;width:min(330px,calc(100vw - 24px));border-radius:20px;padding:14px;background:rgba(30,41,59,.88);border:1.5px solid rgba(255,255,255,.18);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 16px 40px rgba(0,0,0,.55);color:#fff;transform-origin:top right;opacity:0;transform:scale(.82) translateY(-8px);pointer-events:none;transition:opacity .26s cubic-bezier(.22,1,.36,1),transform .32s cubic-bezier(.34,1.56,.64,1),box-shadow .26s ease,border-color .26s ease}
 #radio-pop.ouvert{opacity:1;transform:scale(1) translateY(0);pointer-events:auto}
-#radio-pop.joue{border-color:rgba(249,115,22,.8);box-shadow:0 0 0 1.5px rgba(249,115,22,.65),0 0 24px rgba(249,115,22,.4),0 16px 40px rgba(0,0,0,.5)}
-#radio-play{width:40px;height:40px;border-radius:9999px;flex:none;display:flex;align-items:center;justify-content:center;background:#F97316;color:#0F172A;font-size:14px;border:0;cursor:pointer}
+#radio-pop.joue{border-color:#F97316;box-shadow:0 0 18px rgba(249,115,22,.55),0 16px 40px rgba(0,0,0,.55)}
+#radio-pop::before{content:'';position:absolute;top:-7px;right:82px;width:12px;height:12px;background:inherit;border-left:1.5px solid rgba(255,255,255,.18);border-top:1.5px solid rgba(255,255,255,.18);transform:rotate(45deg)}
+#radio-pop.joue::before{border-left-color:#F97316;border-top-color:#F97316}
+#radio-play{width:44px;height:44px;border-radius:9999px;flex:none;display:flex;align-items:center;justify-content:center;background:#F97316;color:#fff;font-size:15px;border:0;cursor:pointer}
+#radio-point{display:inline-block;width:7px;height:7px;border-radius:9999px;background:#94A3B8;margin-right:5px;vertical-align:middle}
+#radio-pop.joue #radio-point{background:#F97316;box-shadow:0 0 8px #F97316}
 </style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden splash-on" data-theme="neutral">
@@ -661,7 +665,7 @@
             </div>
         </div>
         <div class="flex items-center gap-1">
-            <button id="radio-hdr-btn" onclick="radioBascule(event)" title="FreeJam Radio" class="text-white/90 hover:text-white p-2 text-sm rounded-lg active:bg-white/10 transition"><i class="fa-solid fa-radio"></i></button>
+            <button id="radio-hdr-btn" onclick="radioBascule(event)" title="FreeJam Radio" class="p-1.5 rounded-full active:scale-95 transition flex items-center justify-center"><img src="data:image/png;base64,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" alt="FreeJam Radio" style="width:24px;height:24px;border-radius:9999px;display:block"></button>
             <button onclick="cycleTheme()" title="Changer de thème" class="text-white/90 hover:text-white p-2 text-sm rounded-lg active:bg-white/10 transition">
                 <i class="fa-solid fa-palette"></i>
             </button>
@@ -3875,11 +3879,9 @@
             loadShort();
         };
     
-        
-    
         /* ---------- RADIO (bulle en-tete) ---------- */
         const RADIO_STREAM = 'https://freejam-radio.fr/live/stream.m3u8';
-        const RADIO_SOUS_TITRE = 'Funk • RnB • Hip-Hop • Jazz';
+        const RADIO_SOUS_TITRE = 'En pause';
         let radioHls = null, radioMsg = '';
         function radioBascule(ev) {
             if (ev) ev.stopPropagation();
@@ -3897,13 +3899,27 @@
             p.classList.toggle('joue', joue && ouvert);
             b.classList.toggle('joue', joue && !ouvert);
         }
+        function radioEnLecture() {
+            const p = document.getElementById('radio-pop');
+            p.dataset.joue = '1';
+            document.getElementById('radio-ico').className = 'fa-solid fa-pause';
+            document.getElementById('radio-etat').textContent = 'En direct';
+            radioMajHalo();
+        }
+        function radioArretUI() {
+            const p = document.getElementById('radio-pop');
+            p.dataset.joue = '0';
+            document.getElementById('radio-ico').className = 'fa-solid fa-play';
+            document.getElementById('radio-etat').textContent = radioMsg || RADIO_SOUS_TITRE;
+            radioMajHalo();
+        }
         function radioErreur() { radioMsg = 'Flux indisponible'; radioStop(); }
         function radioStop() {
             const a = document.getElementById('radio-audio');
             a.pause();
             if (radioHls) { radioHls.destroy(); radioHls = null; }
             a.removeAttribute('src'); a.load();
-            if (radioMsg) document.getElementById('radio-etat').textContent = radioMsg;
+            radioArretUI();
         }
         function radioLecture() {
             const a = document.getElementById('radio-audio'), etat = document.getElementById('radio-etat');
@@ -3912,14 +3928,14 @@
             radioMsg = ''; etat.textContent = 'Connexion…';
             if (a.canPlayType('application/vnd.apple.mpegurl')) {
                 a.src = RADIO_STREAM;
-                a.play().catch(radioErreur);
+                a.play().then(radioEnLecture).catch(radioErreur);
                 return;
             }
             const demarrer = function () {
                 if (!window.Hls || !Hls.isSupported()) { radioErreur(); return; }
                 radioHls = new Hls();
                 radioHls.on(Hls.Events.ERROR, function (e, d) { if (d && d.fatal) radioErreur(); });
-                radioHls.on(Hls.Events.MANIFEST_PARSED, function () { a.play().catch(radioErreur); });
+                radioHls.on(Hls.Events.MANIFEST_PARSED, function () { a.play().then(radioEnLecture).catch(radioErreur); });
                 radioHls.loadSource(RADIO_STREAM);
                 radioHls.attachMedia(a);
             };
@@ -3932,25 +3948,26 @@
             }
         }
         (function () {
-            const a = document.getElementById('radio-audio'), p = document.getElementById('radio-pop');
-            const ico = document.getElementById('radio-ico'), etat = document.getElementById('radio-etat');
+            const a = document.getElementById('radio-audio');
             document.addEventListener('click', radioFermer);
-            a.addEventListener('playing', function () { p.dataset.joue = '1'; ico.className = 'fa-solid fa-pause'; etat.textContent = 'En direct'; radioMajHalo(); });
-            a.addEventListener('pause', function () { p.dataset.joue = '0'; ico.className = 'fa-solid fa-play'; etat.textContent = radioMsg || RADIO_SOUS_TITRE; radioMajHalo(); });
+            a.addEventListener('playing', radioEnLecture);
+            a.addEventListener('play', radioEnLecture);
+            a.addEventListener('pause', radioArretUI);
             a.addEventListener('error', function () { if (a.getAttribute('src')) radioErreur(); });
         })();
 </script>
 <div id="radio-pop" onclick="event.stopPropagation()">
-  <div style="display:flex;align-items:center;gap:10px">
+  <div style="display:flex;align-items:center;gap:12px">
     <button id="radio-play" type="button" onclick="radioLecture()" aria-label="Lecture"><i id="radio-ico" class="fa-solid fa-play"></i></button>
     <div style="min-width:0;flex:1">
-      <p style="font-size:13px;font-weight:900;line-height:1.15">FreeJam Radio</p>
-      <p id="radio-etat" style="font-size:10px;color:#94A3B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Funk • RnB • Hip-Hop • Jazz</p>
+      <p style="font-size:15px;font-weight:900;line-height:1.15">FreeJam Radio</p>
+      <p style="font-size:11px;color:#CBD5E1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span id="radio-point"></span><span id="radio-etat">En pause</span></p>
     </div>
-    <a href="https://freejam-radio.fr/radio/" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir la radio" style="width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#E2E8F0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);flex:none"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+    <a href="https://freejam-radio.fr/radio/" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir la radio" style="width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#E2E8F0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);flex:none"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
   </div>
-  <p style="font-size:10px;color:#CBD5E1;margin-top:8px;line-height:1.35">Le son de la Grange aux Belles — webradio indépendante Funk, RnB, Hip-Hop et Jazz.</p>
-  <audio id="radio-audio" preload="none"></audio>
+  <hr style="border:0;border-top:1px solid rgba(255,255,255,.12);margin:12px 0">
+  <p style="font-size:11.5px;color:#CBD5E1;line-height:1.4">Le son de la Grange aux Belles — webradio indépendante Funk, RnB, Hip-Hop et Jazz.</p>
+  <audio id="radio-audio" preload="none" playsinline></audio>
 </div>
 </body>
 </html>
