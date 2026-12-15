@@ -49,7 +49,7 @@
         body[data-theme="sunset"] {
             --accent: #FFE6C4; --card: rgba(58, 28, 70, .68); --card-head: rgba(44, 20, 56, .72);
             --line: rgba(255, 215, 190, .30); --soft: #FBE9E4; --muted: #F8E3E6;
-            --nav-bg: rgba(46, 22, 64, .68);
+            --nav-bg: rgba(46, 22, 64, 0.82);
             --c-amber: #FEF3C7; --c-cyan: #CFFAFE; --c-violet: #EDE9FE; --c-orange: #FFEDD5; --c-rose: #FFE4E6; --c-medal: #FDE68A;
             background-image: linear-gradient(180deg, #F25DA6 0%, #F8A77C 55%, #F6D77E 100%);
         }
@@ -58,7 +58,7 @@
         body[data-theme="night"] {
             --accent: #FDE68A; --card: rgba(42, 16, 80, .48); --card-head: rgba(28, 10, 56, .60);
             --line: rgba(255, 180, 150, .26); --soft: #EBD3E0; --muted: #E8CFE0;
-            --nav-bg: rgba(36, 16, 70, .62);
+            --nav-bg: rgba(36, 16, 70, 0.76);
             --c-amber: #FDE68A; --c-cyan: #A5F3FC; --c-violet: #DDD6FE; --c-orange: #FED7AA; --c-rose: #FECDD3; --c-medal: #FCD34D;
             background-image: linear-gradient(180deg, #1E0B4B 0%, #7A1F66 50%, #D4562F 100%);
         }
@@ -69,7 +69,7 @@
         body[data-theme="neutral"] {
             --accent: #4ADE80; --card: rgba(30, 41, 59, .88); --card-head: rgba(15, 23, 42, .84);
             --line: rgba(51, 65, 85, .6); --soft: #A8B5C7; --muted: #8798AE;
-            --nav-bg: rgba(15, 23, 42, .90);
+            --nav-bg: rgba(15, 23, 42, 0.95);
             --c-amber: #FBBF24; --c-cyan: #22D3EE; --c-violet: #A78BFA; --c-orange: #FB923C; --c-rose: #FB7185; --c-medal: #F59E0B;
             background-image: linear-gradient(180deg, #0B1120 0%, #0F172A 65%, #064E3B 100%);
         }
@@ -214,7 +214,7 @@
         .nav-glass { position: relative; }
         .nav-glass button { position: relative; z-index: 1; border: 1px solid transparent; }
         .nav-glass .active-tab { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
-        .nav-pill { position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; z-index: 0; pointer-events: none; border-radius: 12px;
+        .nav-pill { position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; z-index: 0; pointer-events: none; border-radius: 24px !important;
             background: linear-gradient(135deg, rgba(255,255,255,.24), rgba(255,255,255,.08)); border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0,0,0,.25);
             transition: transform .55s var(--spring), width .55s var(--spring); will-change: transform, width; }
 
@@ -650,6 +650,7 @@
 #radio-play:active{transform:scale(.92)}
 #radio-point{display:inline-block;width:7px;height:7px;border-radius:9999px;background:#94A3B8;margin-right:5px;vertical-align:middle;transition:background .3s ease,box-shadow .3s ease}
 #radio-pop.joue #radio-point{background:#F97316;box-shadow:0 0 8px #F97316}
+.nav-glass .nav-pill{left:4px !important;top:4px !important;bottom:4px !important;width:calc((100% - 8px) / 4) !important;border-radius:24px !important;box-sizing:border-box;transition:transform .5s cubic-bezier(.32,.72,0,1) !important}
 </style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden splash-on" data-theme="neutral">
@@ -1008,7 +1009,7 @@
     </div>
 
     <nav class="fixed bottom-3 left-0 right-0 z-50 max-w-md mx-auto px-3">
-        <div class="nav-glass grid grid-cols-4 text-center rounded-2xl p-1 shadow-xl"><span class="nav-pill"></span>
+        <div class="nav-glass grid grid-cols-4 text-center rounded-[28px] p-1 shadow-xl"><span class="nav-pill"></span>
             <button onclick="switchTab('leaderboard')" id="nav-leaderboard" class="py-2 rounded-xl flex flex-col items-center justify-center gap-1 active-tab">
                 <i class="fa-solid fa-trophy text-base"></i>
                 <span class="text-[10px] font-bold">Classement</span>
@@ -2926,6 +2927,19 @@
         /* ---------- PASTILLE QUI GLISSE (segments et barre d'onglets) ---------- */
         const SEG_POS = {};
         function glisser(pill, key, on) {
+            if (key === 'nav' && pill && on) {
+                const idx = Array.prototype.indexOf.call(on.parentNode.querySelectorAll('button'), on);
+                if (idx < 0) return;
+                if (pill.getAttribute('data-ready') !== '1') {
+                    pill.style.transition = 'none';
+                    pill.style.transform = 'translateX(' + (idx * 100) + '%)';
+                    void pill.offsetWidth;
+                    pill.setAttribute('data-ready', '1');
+                    pill.style.transition = '';
+                }
+                pill.style.transform = 'translateX(' + (idx * 100) + '%)';
+                return;
+            }
             if (!on || !pill || !on.offsetWidth) return;
             const L = on.offsetLeft, W = on.offsetWidth, prev = SEG_POS[key];
             if (pill.getAttribute('data-ready') !== '1') {
@@ -3932,6 +3946,7 @@
             radioMajHalo();
         }
         function radioErreur() { radioMsg = 'Flux indisponible'; radioStop(); }
+        function radioArretLien() { radioMsg = ''; radioStop(); }
         function radioStop() {
             const a = document.getElementById('radio-audio');
             a.pause();
@@ -3981,7 +3996,7 @@
       <p style="font-size:15px;font-weight:900;line-height:1.15">FreeJam Radio</p>
       <p style="font-size:11px;color:#CBD5E1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span id="radio-point"></span><span id="radio-etat">En pause</span></p>
     </div>
-    <a href="https://freejam-radio.fr/radio/" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir la radio" style="width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#E2E8F0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);flex:none"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+    <a href="https://freejam-radio.fr/radio/" target="_blank" rel="noopener noreferrer" onclick="radioArretLien()" aria-label="Ouvrir la radio" style="width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#E2E8F0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);flex:none"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
   </div>
   <hr style="border:0;border-top:1px solid rgba(255,255,255,.12);margin:12px 0">
   <p style="font-size:11.5px;color:#CBD5E1;line-height:1.4">Le son de la Grange aux Belles — webradio indépendante Funk, RnB, Hip-Hop et Jazz.</p>
